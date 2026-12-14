@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | CarePoint Hospital Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-body">
+    <div class="login-shell">
+        <section class="login-brand">
+            <div class="login-brand-inner">
+                <div class="login-logo-row">
+                    <div class="logo-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 6v12m-6-6h12"/>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <h2>CarePoint</h2>
+                        <span class="subtitle">Hospital DSA System</span>
+                    </div>
+                </div>
+
+                <h1>Secure staff access for hospital operations</h1>
+                <p>Sign in to manage patients, beds, appointment queues, visit history, and algorithm benchmarks from the C# backend.</p>
+
+                <ul class="login-highlights">
+                    <li>
+                        <span class="login-check">✓</span>
+                        In-memory C# authentication with HttpOnly cookies
+                    </li>
+                    <li>
+                        <span class="login-check">✓</span>
+                        Dashboard, bed array, FIFO queue, and linked-list history
+                    </li>
+                    <li>
+                        <span class="login-check">✓</span>
+                        Search, sort, and performance testing tools
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="login-panel">
+            <div class="login-card">
+                <div class="login-card-header">
+                    <span class="panel-tag">Staff Login</span>
+                    <h2>Welcome back</h2>
+                    <p>Enter your username and password to continue.</p>
+                </div>
+
+                <div id="login-alert" class="login-alert" hidden></div>
+
+                <form id="login-form" autocomplete="on">
+                    <div class="form-group">
+                        <label for="username">Username <span class="required">*</span></label>
+                        <input class="form-input" type="text" id="username" name="username" placeholder="Enter username" required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password <span class="required">*</span></label>
+                        <input class="form-input" type="password" id="password" name="password" placeholder="Enter password" required>
+                    </div>
+                    <label class="login-remember">
+                        <input type="checkbox" id="rememberMe" name="rememberMe">
+                        Keep me signed in on this device
+                    </label>
+                    <button type="submit" class="btn btn-primary btn-lg btn-block" id="login-submit">Sign in</button>
+                </form>
+
+                <div class="login-demo">
+                    <strong>Demo accounts</strong>
+                    <button type="button" class="login-demo-btn" data-user="admin" data-pass="admin123">
+                        Administrator — <code>admin</code> / <code>admin123</code>
+                    </button>
+                    <button type="button" class="login-demo-btn" data-user="staff" data-pass="staff123">
+                        Hospital Staff — <code>staff</code> / <code>staff123</code>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+    <script src="login.js"></script>
+</body>
+</html>

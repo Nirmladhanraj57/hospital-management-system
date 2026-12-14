@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarePoint Hospital Management System | DSA University Project</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Main Application Shell -->
+    <div class="app-layout">
+        
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 6v12m-6-6h12"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h2>CarePoint</h2>
+                    <span class="subtitle">Hospital DSA System</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" data-section="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Dashboard</span>
+                </a>
+                <a href="#patients" class="nav-item" data-section="patients">
+                    <span class="nav-icon">🧑‍⚕️</span>
+                    <span class="nav-label">Patient Management</span>
+                </a>
+                <a href="#beds" class="nav-item" data-section="beds">
+                    <span class="nav-icon">🛏️</span>
+                    <span class="nav-label">Bed Management</span>
+                    <span class="nav-badge" id="badge-beds">20</span>
+                </a>
+                <a href="#appointments" class="nav-item" data-section="appointments">
+                    <span class="nav-icon">⏳</span>
+                    <span class="nav-label">Appointments (Queue)</span>
+                    <span class="nav-badge" id="badge-queue">0</span>
+                </a>
+                <a href="#search" class="nav-item" data-section="search">
+                    <span class="nav-icon">🔍</span>
+                    <span class="nav-label">Search Patients</span>
+                </a>
+                <a href="#sort" class="nav-item" data-section="sort">
+                    <span class="nav-icon">🔃</span>
+                    <span class="nav-label">Sort Patients</span>
+                </a>
+                <a href="#history" class="nav-item" data-section="history">
+                    <span class="nav-icon">📜</span>
+                    <span class="nav-label">Visit History (Linked List)</span>
+                </a>
+                <a href="#performance" class="nav-item" data-section="performance">
+                    <span class="nav-icon">⚡</span>
+                    <span class="nav-label">Performance Testing</span>
+                </a>
+                <a href="#complexity" class="nav-item" data-section="complexity">
+                    <span class="nav-icon">📐</span>
+                    <span class="nav-label">Time Complexity (Big-O)</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="project-tag">
+                    <span class="status-dot"></span>
+                    <div>
+                        <strong>DSA Lab OEL</strong>
+                        <small>C# .NET 10 In-Memory</small>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            
+            <!-- TOP APP BAR -->
+            <header class="top-bar">
+                <div class="top-title">
+                    <h1 id="page-title">Hospital Overview</h1>
+                    <p id="page-desc">Real-time status of beds, appointments, and patient registration</p>
+                </div>
+                <div class="top-actions">
+                    <span class="badge-backend">Backend: C# Active</span>
+                    <span class="user-chip" id="current-user-chip">Signed in</span>
+                    <button class="btn-sm btn-outline" onclick="refreshCurrentSection()">↻ Refresh</button>
+                    <button class="btn-sm btn-outline" onclick="logout()">Log out</button>
+                </div>
+            </header>
+
+            <!-- TOAST NOTIFICATION CONTAINER -->
+            <div id="toast-container" class="toast-container"></div>
+
+            <!-- CONTENT SECTIONS -->
+            <div class="content-body">
+
+                <!-- ========================================================= -->
+                <!-- 1. DASHBOARD OVERVIEW -->
+                <!-- ========================================================= -->
+                <section id="section-dashboard" class="page-section active">
+                    <!-- KPI Metric Cards -->
+                    <div class="metrics-grid">
+                        <div class="metric-card card-patients">
+                            <div class="metric-icon">👥</div>
+                            <div class="metric-info">
+                                <span class="metric-title">Registered Patients</span>
+                                <h3 class="metric-value" id="stat-total-patients">0</h3>
+                                <span class="metric-sub">In-Memory Collection</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card card-beds-avail">
+                            <div class="metric-icon">🟢</div>
+                            <div class="metric-info">
+                                <span class="metric-title">Available Beds</span>
+                                <h3 class="metric-value" id="stat-avail-beds">0</h3>
+                                <span class="metric-sub">Out of 20 total beds</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card card-beds-occ">
+                            <div class="metric-icon">🔴</div>
+                            <div class="metric-info">
+                                <span class="metric-title">Occupied Beds</span>
+                                <h3 class="metric-value" id="stat-occ-beds">0</h3>
+                                <span class="metric-sub">Array indices active</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card card-queue">
+                            <div class="metric-icon">⏳</div>
+                            <div class="metric-info">
+                                <span class="metric-title">Waiting Appointments</span>
+                                <h3 class="metric-value" id="stat-waiting-queue">0</h3>
+                                <span class="metric-sub">FIFO Queue order</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card card-history">
+                            <div class="metric-icon">📜</div>
+                            <div class="metric-info">
+                                <span class="metric-title">Completed Visits</span>
+                                <h3 class="metric-value" id="stat-completed-visits">0</h3>
+                                <span class="metric-sub">Singly Linked List</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Overview Panels -->
+                    <div class="dashboard-panels-grid">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Quick Action: Bed Availability Matrix (Bed[20])</h3>
+                                <a href="#beds" class="panel-link" onclick="switchSection('beds')">Manage All Beds →</a>
+                            </div>
+                            <div class="mini-bed-grid" id="mini-bed-grid">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Queue Spotlight: Next Patient in Line</h3>
+                                <a href="#appointments" class="panel-link" onclick="switchSection('appointments')">Go to Queue →</a>
+                            </div>
+                            <div id="quick-queue-card" class="queue-spotlight-card">
+                                <p class="text-muted">Loading queue status...</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- 2. PATIENT MANAGEMENT -->
+                <!-- ========================================================= -->
+                <section id="section-patients" class="page-section">
+                    <div class="two-col-layout">
+                        <!-- Registration Form -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Register New Patient</h3>
+                                <span class="panel-tag">Unique ID Check</span>
+                            </div>
+                            <form id="patient-form" onsubmit="handlePatientRegistration(event)">
+                                <div class="form-group">
+                                    <label for="p-id">Patient ID <span class="required">*</span></label>
+                                    <input type="number" id="p-id" placeholder="e.g. 106" required min="1">
+                                    <small class="field-hint">Must be a unique positive integer</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="p-name">Full Name <span class="required">*</span></label>
+                                    <input type="text" id="p-name" placeholder="e.g. Usman Farooq" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col">
+                                        <label for="p-age">Age <span class="required">*</span></label>
+                                        <input type="number" id="p-age" placeholder="e.g. 29" required min="1" max="130">
+                                    </div>
+                                    <div class="form-group col">
+                                        <label for="p-contact">Contact Number <span class="required">*</span></label>
+                                        <input type="text" id="p-contact" placeholder="e.g. 0301-2345678" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="p-details">Visit Details / Symptoms</label>
+                                    <textarea id="p-details" rows="2" placeholder="e.g. High fever, routine checkup..."></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">Register Patient</button>
+                                    <button type="reset" class="btn btn-light">Reset</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Patients Table -->
+                        <div class="panel table-panel">
+                            <div class="panel-header">
+                                <h3>Registered Patients List</h3>
+                                <span class="count-badge" id="patients-count-badge">0 patients</span>
+                            </div>
+                            <div class="table-container">
+                                <table class="data-table" id="patients-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Name</th>
+                                            <th>Age</th>
+                                            <th>Contact</th>
+                                            <th>Visit Details</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="patients-tbody">
+                                        <tr><td colspan="6" class="text-center">Loading patients...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- 3. BED MANAGEMENT (Fixed Array of 20 Beds) -->
+                <!-- ========================================================= -->
+                <section id="section-beds" class="page-section">
+                    <div class="banner-info">
+                        <strong>Fixed Array Concept (Bed[20]):</strong> The hospital has a fixed capacity of 20 beds. Direct array indexing gives $O(1)$ release and lookup. Beds are numbered 1 to 20.
+                    </div>
+
+                    <div class="bed-actions-bar">
+                        <div class="action-card">
+                            <h4>Allocate First Free Bed</h4>
+                            <p>Automatically scans for the lowest-numbered available bed ($O(b)$ scan) and assigns it to a patient.</p>
+                            <div class="inline-input-group">
+                                <select id="bed-patient-select" class="form-select">
+                                    <option value="">Select registered patient...</option>
+                                </select>
+                                <button class="btn btn-primary" onclick="handleAllocateBed()">Allocate Bed</button>
+                            </div>
+                        </div>
+
+                        <div class="action-card">
+                            <h4>Release Occupied Bed</h4>
+                            <p>Directly indexes the array ($O(1)$) using (BedNumber - 1) to discharge patient and free the bed.</p>
+                            <div class="inline-input-group">
+                                <input type="number" id="bed-release-input" placeholder="Bed # (1-20)" min="1" max="20" class="form-input">
+                                <button class="btn btn-warning" onclick="handleReleaseBed()">Release Bed</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Hospital Wards Bed Layout (20 Beds Fixed Array)</h3>
+                            <div class="bed-legend">
+                                <span class="legend-item"><span class="legend-dot avail"></span> Available</span>
+                                <span class="legend-item"><span class="legend-dot occ"></span> Occupied</span>
+                            </div>
+                        </div>
+                        <div class="beds-grid" id="beds-full-grid">
+                            <!-- 20 Bed Cards dynamically rendered -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- 4. APPOINTMENT QUEUE (FIFO) -->
+                <!-- ========================================================= -->
+                <section id="section-appointments" class="page-section">
+                    <div class="banner-info">
+                        <strong>Queue Data Structure (FIFO):</strong> First-In, First-Out. Patients are enqueued at the back in $O(1)$ time, and the next patient to be treated is dequeued from the front in $O(1)$ time.
+                    </div>
+
+                    <div class="two-col-layout">
+                        <!-- Book Appointment Form -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Book New Appointment (Enqueue)</h3>
+                            </div>
+                            <form id="appointment-form" onsubmit="handleBookAppointment(event)">
+                                <div class="form-group">
+                                    <label for="appt-patient-select">Select Patient <span class="required">*</span></label>
+                                    <select id="appt-patient-select" required class="form-select">
+                                        <option value="">Choose registered patient...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="appt-dept">Department <span class="required">*</span></label>
+                                    <select id="appt-dept" required class="form-select">
+                                        <option value="General OPD">General OPD</option>
+                                        <option value="Cardiology">Cardiology</option>
+                                        <option value="Orthopedics">Orthopedics</option>
+                                        <option value="Pediatrics">Pediatrics</option>
+                                        <option value="Obstetrics">Obstetrics</option>
+                                        <option value="Dermatology">Dermatology</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="appt-time">Appointment Time</label>
+                                    <input type="datetime-local" id="appt-time" class="form-input">
+                                    <small class="field-hint">Leave blank for automatic schedule</small>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">Enqueue Appointment</button>
+                            </form>
+                        </div>
+
+                        <!-- Waiting Queue Display & Serve -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Waiting Queue Status</h3>
+                                <button class="btn btn-success" onclick="handleServeNext()">
+                                    ✓ Serve Next Patient (Dequeue)
+                                </button>
+                            </div>
+                            
+                            <div id="queue-empty-msg" class="empty-state" style="display: none;">
+                                <div class="empty-icon">✅</div>
+                                <h4>Appointment Queue is Empty</h4>
+                                <p>No patients are currently waiting in line.</p>
+                            </div>
+
+                            <div class="queue-timeline" id="queue-timeline">
+                                <!-- Waiting appointments rendered here in FIFO order -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- 5. SEARCH PATIENTS (Linear & Binary) -->
+                <!-- ========================================================= -->
+                <section id="section-search" class="page-section">
+                    <div class="banner-info">
+                        <strong>Searching Algorithms:</strong> Compare <em>Linear Search</em> (scans element-by-element, $O(n)$) with <em>Binary Search</em> (halves sorted search space each step, $O(\log n)$).
+                    </div>
+
+                    <div class="search-panels-grid">
+                        <!-- Linear Search Panel -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>1. Linear Search</h3>
+                                <span class="complexity-badge">O(n) Worst</span>
+                            </div>
+                            <p class="panel-desc">Sequentially examines each record from start to finish. Works on unsorted data.</p>
+                            
+                            <div class="form-group">
+                                <label>Search Criteria:</label>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="linear-type" value="id" checked> By Patient ID</label>
+                                    <label><input type="radio" name="linear-type" value="name"> By Patient Name</label>
+                                </div>
+                            </div>
+
+                            <div class="inline-input-group">
+                                <input type="text" id="linear-query" placeholder="Enter ID (e.g. 102) or Name..." class="form-input">
+                                <button class="btn btn-primary" onclick="handleLinearSearch()">Run Linear Search</button>
+                            </div>
+
+                            <div id="linear-results" class="search-result-box">
+                                <span class="placeholder-text">Enter query and click search to see results and comparison steps.</span>
+                            </div>
+                        </div>
+
+                        <!-- Binary Search Panel -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>2. Binary Search</h3>
+                                <span class="complexity-badge success">O(log n) Halving</span>
+                            </div>
+                            <p class="panel-desc">Requires sorted data. First automatically sorts patient IDs, then divides search interval in half each step.</p>
+
+                            <div class="form-group">
+                                <label>Target Patient ID:</label>
+                                <div class="inline-input-group">
+                                    <input type="number" id="binary-query" placeholder="Enter integer ID (e.g. 103)..." class="form-input">
+                                    <button class="btn btn-primary" onclick="handleBinarySearch()">Run Binary Search</button>
+                                </div>
+                            </div>
+
+                            <div id="binary-results" class="search-result-box">
+                                <span class="placeholder-text">Enter ID to execute logarithmic binary search with step diagnostics.</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- 6. SORT PATIENTS (Insertion, Selection, Bubble) -->
+                <!-- ========================================================= -->
+                <section id="section-sort" class="page-section">
+                    <div class="banner-info">
+                        <strong>Sorting Algorithms:</strong> Pure C# algorithmic implementations without any built-in library sorts.
+                    </div>
+
+                    <div class="sort-controls-bar">
+                        <button class="btn btn-outline-primary" onclick="handleSort('insertion')">
+                            <strong>1. Insertion Sort</strong>
+                            <small>Sort Patients by ID (Ascending)</small>
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="handleSort('selection')">
+                            <strong>2. Selection Sort</strong>
+                            <small>Sort Patients by Name (A to Z)</small>
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="handleSort('bubble')">
+                            <strong>3. Bubble Sort (Early Stopping)</strong>
+                            <small>Sort Appointments by Time</small>
+                        </button>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3 id="sort-title">Active Sort: Insertion Sort by Patient ID</h3>
+                                <p id="sort-desc" class="panel-desc">Complexity: Best O(n), Worst O(n²)</p>
+                            </div>
+                            <span class="badge-backend" id="sort-count-badge">0 items</span>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table" id="sort-table">
+                                <thead id="sort-thead">
+                                    <tr>
+                                        <th>Patient ID</th>
+                                        <th>Name</th>
+                                        <th>Age</th>
+                                        <th>Contact</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sort-tbody">
+                                    <tr><td colspan="5" class="text-center">Select a sorting algorithm above to see real in-memory sorting.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- 7. VISIT HISTORY (Singly Linked List) -->
+                <!-- ========================================================= -->
+                <section id="section-history" class="page-section">
+                    <div class="banner-info">
+                        <strong>Singly Linked List (VisitHistory):</strong> Implemented with custom <code>VisitNode</code> and <code>VisitHistory</code> classes. Adding a record inserts at the <strong>Head</strong> in $O(1)$ constant time. Traversal, search, and node deletion are $O(n)$.
+                    </div>
+
+                    <div class="two-col-layout">
+                        <!-- Add Visit Record Form -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Add Completed Visit (Insert at Head)</h3>
+                                <span class="complexity-badge success">O(1) Prepend</span>
+                            </div>
+                            <form id="history-form" onsubmit="handleAddVisitRecord(event)">
+                                <div class="form-group">
+                                    <label for="hist-patient-id">Patient ID <span class="required">*</span></label>
+                                    <input type="number" id="hist-patient-id" placeholder="e.g. 101" required min="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="hist-doctor">Attending Doctor <span class="required">*</span></label>
+                                    <input type="text" id="hist-doctor" placeholder="e.g. Dr. Ayesha" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="hist-diagnosis">Diagnosis <span class="required">*</span></label>
+                                    <input type="text" id="hist-diagnosis" placeholder="e.g. Acute Bronchitis" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="hist-notes">Discharge / Treatment Notes</label>
+                                    <textarea id="hist-notes" rows="2" placeholder="e.g. Prescribed antibiotics for 5 days."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Insert at Head</button>
+                            </form>
+
+                            <hr style="margin: 20px 0; border: none; border-top: 1px solid #e2e8f0;">
+
+                            <h4>Search History by Patient ID (Traversal O(n))</h4>
+                            <div class="inline-input-group" style="margin-top: 10px;">
+                                <input type="number" id="hist-search-id" placeholder="Patient ID..." class="form-input">
+                                <button class="btn btn-outline" onclick="handleSearchHistory()">Search</button>
+                                <button class="btn btn-light" onclick="loadVisitHistory()">Reset</button>
+                            </div>
+                        </div>
+
+                        <!-- Linked List Records Display -->
+                        <div class="panel table-panel">
+                            <div class="panel-header">
+                                <h3>Completed Visit Records (Traversed from Head)</h3>
+                                <span class="count-badge" id="history-count-badge">0 visits</span>
+                            </div>
+                            <div class="table-container">
+                                <table class="data-table" id="history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Record #</th>
+                                            <th>Patient</th>
+                                            <th>Doctor</th>
+                                            <th>Diagnosis</th>
+                                            <th>Date & Notes</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="history-tbody">
+                                        <tr><td colspan="6" class="text-center">Loading linked list history...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- 8. PERFORMANCE TESTING (Stopwatch) -->
+                <!-- ========================================================= -->
+                <section id="section-performance" class="page-section">
+                    <div class="banner-info">
+                        <strong>Performance Testing with <code>System.Diagnostics.Stopwatch</code>:</strong> Benchmarks genuine execution times across <strong>100</strong>, <strong>1,000</strong>, and <strong>5,000</strong> records. Tests are repeated 3 times and averaged. Identical cloned datasets are used for strictly fair comparisons.
+                    </div>
+
+                    <div class="perf-control-card">
+                        <div class="perf-action-text">
+                            <h3>Run Stopwatch Benchmark Suite</h3>
+                            <p>Executes sorting, searching, and insertion algorithms in the C# backend and records real average elapsed time in milliseconds.</p>
+                        </div>
+                        <button id="btn-run-perf" class="btn btn-lg btn-success" onclick="runPerformanceTest()">
+                            ▶ Run Real Benchmark Suite
+                        </button>
+                    </div>
+
+                    <div id="perf-loading" class="perf-loading-box" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Generating records and measuring Stopwatch execution times... (Please allow 2-4 seconds for 5,000 quadratic sorting passes)</p>
+                    </div>
+
+                    <div id="perf-results-container" style="display: none;">
+                        
+                        <!-- Table 1: Sorting Algorithms -->
+                        <div class="panel" style="margin-bottom: 24px;">
+                            <div class="panel-header">
+                                <h3>Table 1: Sorting Algorithms Performance (Average Elapsed Time in ms)</h3>
+                                <span class="complexity-badge">O(n²) Comparison</span>
+                            </div>
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Record Count (N)</th>
+                                            <th>Bubble Sort (ms)</th>
+                                            <th>Insertion Sort (ms)</th>
+                                            <th>Selection Sort (ms)</th>
+                                            <th>Key Growth Observation</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="perf-sorting-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Table 2: Searching Algorithms -->
+                        <div class="panel" style="margin-bottom: 24px;">
+                            <div class="panel-header">
+                                <h3>Table 2: Searching Algorithms Performance (Average Elapsed Time in ms)</h3>
+                                <span class="complexity-badge success">Linear O(n) vs Binary O(log n)</span>
+                            </div>
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Record Count (N)</th>
+                                            <th>Linear Search (ms)</th>
+                                            <th>Binary Search (ms)</th>
+                                            <th>Speedup Factor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="perf-searching-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Table 3: Insertion Performance -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Table 3: Insertion Performance (Array Front vs Linked List Head)</h3>
+                                <span class="complexity-badge">Array O(n) Shifting vs List O(1) Prepend</span>
+                            </div>
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Existing Size (N)</th>
+                                            <th>Array Insert at Front (ms)</th>
+                                            <th>Linked List Insert at Head (ms)</th>
+                                            <th>Efficiency Reason</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="perf-insertion-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- 9. TIME COMPLEXITY (Big-O) -->
+                <!-- ========================================================= -->
+                <section id="section-complexity" class="page-section">
+                    <div class="banner-info">
+                        <strong>Theoretical Complexity Analysis:</strong> Direct alignment with Section 6.2 and Section 10.1 of the University DSA OEL Report.
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Data Structures & Operations Time Complexity</h3>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Hospital Operation</th>
+                                        <th>Data Structure / Algorithm</th>
+                                        <th>Best Case</th>
+                                        <th>Worst Case</th>
+                                        <th>Theoretical Justification</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Hospital Beds Access</strong></td>
+                                        <td>Array (<code>Bed[20]</code>)</td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td>Fixed size array; bed number maps directly to index (bedNumber - 1).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Allocate First Free Bed</strong></td>
+                                        <td>Array Linear Scan</td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td><span class="badge-o">O(b)</span></td>
+                                        <td>Scans up to fixed array capacity b = 20 beds.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Release Bed</strong></td>
+                                        <td>Array Direct Index</td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td>Direct memory indexing by Bed number.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Register Patient (with duplicate check)</strong></td>
+                                        <td>Array/List Traversal + Append</td>
+                                        <td><span class="badge-o">O(1)*</span></td>
+                                        <td><span class="badge-o">O(n)</span></td>
+                                        <td>Duplicate check scans existing n patient IDs.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Enqueue Waiting Appointment</strong></td>
+                                        <td>FIFO Queue (<code>Queue&lt;Appointment&gt;</code>)</td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td>Adds item to the rear pointer of the queue.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Serve Next Appointment</strong></td>
+                                        <td>FIFO Queue Dequeue</td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td>Removes item from front pointer in constant time.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Insert Completed Visit</strong></td>
+                                        <td>Singly Linked List (at Head)</td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td>Creates new node and updates head reference without shifting.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Display All Visit History</strong></td>
+                                        <td>Singly Linked List Traversal</td>
+                                        <td><span class="badge-o">O(n)</span></td>
+                                        <td><span class="badge-o">O(n)</span></td>
+                                        <td>Visits each node from head to null sequentially.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Delete History Record</strong></td>
+                                        <td>Singly Linked List Search & Unlink</td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td><span class="badge-o">O(n)</span></td>
+                                        <td>Traverses with previous pointer to re-link nodes.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Find Patient by ID / Name</strong></td>
+                                        <td>Linear Search</td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td><span class="badge-o">O(n)</span></td>
+                                        <td>Works on unsorted data; scans each record one by one.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Find Patient in Sorted Data</strong></td>
+                                        <td>Binary Search</td>
+                                        <td><span class="badge-o">O(1)</span></td>
+                                        <td><span class="badge-o">O(log n)</span></td>
+                                        <td>Halves search space each comparison; requires sorted IDs.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Sort Patients by ID</strong></td>
+                                        <td>Insertion Sort</td>
+                                        <td><span class="badge-o">O(n)</span></td>
+                                        <td><span class="badge-o">O(n²)</span></td>
+                                        <td>Linear best-case when data is already or nearly sorted.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Sort Patients by Name (A-Z)</strong></td>
+                                        <td>Selection Sort</td>
+                                        <td><span class="badge-o">O(n²)</span></td>
+                                        <td><span class="badge-o">O(n²)</span></td>
+                                        <td>Always performs n*(n-1)/2 comparisons with minimal swaps.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Sort Appointments by Time</strong></td>
+                                        <td>Bubble Sort (Early Stopping)</td>
+                                        <td><span class="badge-o">O(n)</span></td>
+                                        <td><span class="badge-o">O(n²)</span></td>
+                                        <td>Stops early on first pass if no elements were out of order.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MAIN JAVASCRIPT LOGIC -->
+    <script src="script.js"></script>
+</body>
+</html>
